@@ -1,0 +1,26 @@
+kind: CronJob # resourcetype
+apiVersion: batch/v1 # (Job, CronJob) ka API group
+metadata: 
+   name: minute-backup # <custom-name> user defined resource name
+   namespace: nginx # logical area in clustter
+spec: 
+ schedule: "*/2 * * * * " 
+ jobTemplate:
+  spec:
+   template:
+    metadata: 
+      name: minute-backup
+    labels:            # Tags for grouping, filtering, or selection
+     app: minute-backup
+    # env: dev
+   spec:
+    containers:
+     - name: backup-container
+       image: busybox
+       command:
+          - sh
+          - -c 
+          - >
+           echo " Backup Started" 
+            
+     
