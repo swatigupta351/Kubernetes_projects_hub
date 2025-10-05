@@ -1,0 +1,40 @@
+# kubeadm-full-config.yaml
+---
+apiVersion: kubeadm.k8s.io/v1beta3
+kind: ClusterConfiguration
+metadata:
+  name: my-custom-cluster
+clusterName: my-custom-cluster
+kubernetesVersion: v1.29.0
+controlPlaneEndpoint: "192.168.1.10:6443"   # Load balancer ya master IP
+networking:
+  podSubnet: "10.244.0.0/16"
+  serviceSubnet: "10.96.0.0/12"
+
+---
+apiVersion: kubeadm.k8s.io/v1beta3
+kind: InitConfiguration
+localAPIEndpoint:
+  advertiseAddress: "192.168.1.10"           # Master node ka IP
+  bindPort: 6443
+nodeRegistration:
+  name: master-node
+  criSocket: /var/run/containerd/containerd.sock
+  kubeletExtraArgs:
+    cgroup-driver: systemd
+
+---
+apiVersion: kubeadm.k8s.io/v1beta3
+kind: JoinConfiguration
+discovery:
+  bootstrapToken:
+    token: "abcdef.0123456789abcdef"
+    apiServerEndpoint: "192.168.1.10:6443"
+    caCertHashes:
+      - "sha256:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+nodeRegistration:
+  name: worker-node1
+  criSocket: /var/run/containerd/containerd.sock
+  kubeletExtraArgs:
+    cgroup-driver: systemd
+
